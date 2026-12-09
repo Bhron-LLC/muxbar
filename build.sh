@@ -74,6 +74,9 @@ if [ -d "$CORE_LPROJ" ]; then
     done
 fi
 
+# App icon (Distribution/icon/make-icon.swift draws it).
+cp "$REPO_ROOT/Distribution/icon/AppIcon.icns" "$APP_PATH/Contents/Resources/AppIcon.icns"
+
 cat > "$APP_PATH/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -85,6 +88,7 @@ cat > "$APP_PATH/Contents/Info.plist" <<EOF
     <key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleExecutable</key><string>muxbar</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleSignature</key><string>????</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>

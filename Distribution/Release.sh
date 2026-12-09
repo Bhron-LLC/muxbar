@@ -47,6 +47,9 @@ if [ -d "$CORE_BUNDLE" ]; then
     done
 fi
 
+# App icon (Distribution/icon/make-icon.swift draws it).
+cp "$(dirname "$0")/icon/AppIcon.icns" "$OUT_DIR/$APP_NAME/Contents/Resources/AppIcon.icns"
+
 cat > "$OUT_DIR/$APP_NAME/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -57,6 +60,7 @@ cat > "$OUT_DIR/$APP_NAME/Contents/Info.plist" <<EOF
 <key>CFBundleVersion</key><string>$VERSION</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>CFBundleExecutable</key><string>muxbar</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
