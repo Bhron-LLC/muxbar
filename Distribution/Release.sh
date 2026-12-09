@@ -7,6 +7,9 @@ set -euo pipefail
 VERSION="${1:-0.1.0}"
 OUT_DIR="dist"
 APP_NAME="muxbar.app"
+# Bhron fork: Developer ID signature (hardened runtime + timestamp). SIGN_IDENTITY=- for ad-hoc.
+SIGN_IDENTITY="${SIGN_IDENTITY:-Developer ID Application: Bhron, LLC (9Y9WU7573A)}"
+ENTITLEMENTS="$(cd "$(dirname "$0")" && pwd)/muxbar.entitlements"
 
 echo "[1/5] swift build -c release"
 # UNIVERSAL=1 일 때만 arm64+x86_64 universal binary (Xcode.app 필요).
@@ -60,13 +63,20 @@ cat > "$OUT_DIR/$APP_NAME/Contents/Info.plist" <<EOF
 <key>NSHighResolutionCapable</key><true/>
 <key>NSSupportsAutomaticTermination</key><false/>
 <key>NSSupportsSuddenTermination</key><false/>
+<key>NSAppleEventsUsageDescription</key><string>muxbar uses AppleScript to open your terminal and to change sleep settings for closed-lid mode.</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleLocalizations</key><array><string>en</string><string>ko</string></array>
 </dict></plist>
 EOF
 
-echo "[3/5] Ad-hoc codesign"
-codesign --deep --force --sign - "$OUT_DIR/$APP_NAME"
+if [ "$SIGN_IDENTITY" = "-" ]; then
+    echo "[3/5] Ad-hoc codesign"
+    codesign --force --sign - "$OUT_DIR/$APP_NAME"
+else
+    echo "[3/5] Codesign: $SIGN_IDENTITY"
+    codesign --force --options runtime --timestamp \
+        --entitlements "$ENTITLEMENTS" --sign "$SIGN_IDENTITY" "$OUT_DIR/$APP_NAME"
+fi
 
 echo "[4/5] create-dmg"
 # 이전 버전 dmg 는 GitHub Release 에 있으니 로컬에는 이번 것 하나만 둔다.

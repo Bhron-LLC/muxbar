@@ -2,7 +2,7 @@
 # muxbar .app 번들 생성 스크립트 — Xcode 불필요 (CommandLineTools + Swift 툴체인만)
 #
 # 사용:
-#   ./build.sh              # Release 빌드 + ad-hoc codesign + /Applications/muxbar.app 교체
+#   ./build.sh              # Release 빌드 + Developer ID codesign + /Applications/muxbar.app 교체
 #   ./build.sh install      # 위와 같음 (예전 이름)
 #   ./build.sh open         # 위에 추가로, 꺼져 있어도 실행
 #
@@ -22,6 +22,10 @@ APP_NAME="muxbar.app"
 APP_PATH="$REPO_ROOT/.build/$APP_NAME"
 INSTALL_PATH="/Applications/$APP_NAME"
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+# Bhron fork: sign with the Bhron, LLC Developer ID (hardened runtime + timestamp) so macOS
+# keeps permissions across rebuilds. SIGN_IDENTITY=- forces the old ad-hoc signature.
+SIGN_IDENTITY="${SIGN_IDENTITY:-Developer ID Application: Bhron, LLC (9Y9WU7573A)}"
+ENTITLEMENTS="$REPO_ROOT/Distribution/muxbar.entitlements"
 
 SUBCMD="${1:-}"
 
@@ -89,6 +93,7 @@ cat > "$APP_PATH/Contents/Info.plist" <<EOF
     <key>NSSupportsAutomaticTermination</key><false/>
     <key>NSSupportsSuddenTermination</key><false/>
     <key>NSHumanReadableCopyright</key><string>© 2026 kgd. MIT.</string>
+    <key>NSAppleEventsUsageDescription</key><string>muxbar uses AppleScript to open your terminal and to change sleep settings for closed-lid mode.</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleLocalizations</key>
     <array>
@@ -99,8 +104,16 @@ cat > "$APP_PATH/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-echo "[4/5] Ad-hoc codesign (무서명 대신 최소 무결성)"
-codesign --deep --force --sign - "$APP_PATH"
+if [ "$SIGN_IDENTITY" = "-" ]; then
+    echo "[4/5] Ad-hoc codesign (SIGN_IDENTITY=-)"
+    codesign --force --sign - "$APP_PATH"
+elif security find-identity -v -p codesigning | grep -qF "\"$SIGN_IDENTITY\""; then
+    echo "[4/5] Codesign: $SIGN_IDENTITY"
+    codesign --force --options runtime --timestamp \
+        --entitlements "$ENTITLEMENTS" --sign "$SIGN_IDENTITY" "$APP_PATH"
+else
+    echo "  ✗ 서명 인증서 없음: $SIGN_IDENTITY (ad-hoc 으로 빌드하려면 SIGN_IDENTITY=-)" && exit 1
+fi
 codesign --verify --deep --strict "$APP_PATH" 2>&1 && echo "  ✓ 서명 검증 통과"
 
 # Gatekeeper quarantine 제거 (현재 빌드 머신에서 바로 실행 가능하게)
