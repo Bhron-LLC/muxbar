@@ -78,17 +78,17 @@ public actor ControlClient {
         do {
             check = try ProcessRunner.run(tmuxPath, ["has-session", "-t", "_muxbar-ctl"], timeout: 10)
         } catch {
-            throw ClientError.processFailedToStart("tmux has-session 실패: \(error.localizedDescription)")
+            throw ClientError.processFailedToStart("tmux has-session failed: \(error.localizedDescription)")
         }
         guard !check.timedOut else {
-            throw ClientError.processFailedToStart("tmux has-session 시간 초과")
+            throw ClientError.processFailedToStart("tmux has-session timed out")
         }
 
         if check.status != 0 {
             // _muxbar-ctl 없음 → 생성 (서버도 같이 뜸)
             let make = try ProcessRunner.run(tmuxPath, ["new-session", "-d", "-s", "_muxbar-ctl"], timeout: 10)
             guard make.succeeded else {
-                throw ClientError.processFailedToStart("tmux new-session _muxbar-ctl 실패 (exit=\(make.status), timedOut=\(make.timedOut))")
+                throw ClientError.processFailedToStart("tmux new-session _muxbar-ctl failed (exit=\(make.status), timedOut=\(make.timedOut))")
             }
         }
     }
@@ -114,7 +114,7 @@ public actor ControlClient {
         do {
             try p.run()
         } catch {
-            throw ClientError.processFailedToStart("tmux -C 실행 실패: \(error.localizedDescription)")
+            throw ClientError.processFailedToStart("could not start tmux -C: \(error.localizedDescription)")
         }
 
         self.process = p

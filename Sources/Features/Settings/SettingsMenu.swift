@@ -7,8 +7,6 @@ public struct SettingsMenu: View {
     @ObservedObject public var localeService: LocaleService
     @ObservedObject public var usagePreferences: UsagePreferences
 
-    @State private var showingRelaunchAlert = false
-    @State private var pendingPreference: LanguagePreference?
 
     public init(
         loginItemService: LoginItemService,
@@ -62,20 +60,6 @@ public struct SettingsMenu: View {
                           && usagePreferences.menuBarProviders.count >= UsagePreferences.maxShown)
             }
 
-            Divider()
-            Picker(selection: Binding(
-                get: { localeService.preference },
-                set: { newValue in
-                    pendingPreference = newValue
-                    showingRelaunchAlert = true
-                }
-            )) {
-                Text(L.settingsLanguageAuto).tag(LanguagePreference.auto)
-                Text(L.settingsLanguageEn).tag(LanguagePreference.en)
-                Text(L.settingsLanguageKo).tag(LanguagePreference.ko)
-            } label: {
-                Text(L.settingsLanguage)
-            }
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "gearshape")
@@ -87,19 +71,5 @@ public struct SettingsMenu: View {
             }
         }
         .menuStyle(.borderlessButton)
-        .alert(L.settingsRelaunchTitle, isPresented: $showingRelaunchAlert) {
-            Button(L.settingsRelaunchConfirm) {
-                if let p = pendingPreference {
-                    localeService.preference = p
-                    localeService.applyAndRelaunch()
-                }
-                pendingPreference = nil
-            }
-            Button(L.settingsRelaunchCancel, role: .cancel) {
-                pendingPreference = nil
-            }
-        } message: {
-            Text(L.settingsRelaunchBody)
-        }
     }
 }

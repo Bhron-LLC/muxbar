@@ -56,7 +56,6 @@ public enum L {
     public static var settingsLanguage: String                 { lookup("settings.language") }
     public static var settingsLanguageAuto: String             { lookup("settings.language.auto") }
     public static var settingsLanguageEn: String               { lookup("settings.language.en") }
-    public static var settingsLanguageKo: String               { lookup("settings.language.ko") }
     public static var settingsRelaunchTitle: String            { lookup("settings.relaunch.title") }
     public static var settingsRelaunchBody: String             { lookup("settings.relaunch.body") }
     public static var settingsRelaunchConfirm: String          { lookup("settings.relaunch.confirm") }
@@ -115,6 +114,12 @@ public enum L {
     public static func errorTemplateRunFailed(_ desc: String) -> String {
         String(format: lookup("error.templateRunFailed"), desc)
     }
+    public static var notificationSessionEndedTitle: String { lookup("notification.sessionEnded.title") }
+    public static func notificationSessionEndedBody(_ name: String) -> String {
+        String(format: lookup("notification.sessionEnded.body"), name)
+    }
+    public static var notificationPmsetRestoreTitle: String { lookup("notification.pmsetRestore.title") }
+    public static var notificationPmsetRestoreBody: String  { lookup("notification.pmsetRestore.body") }
     public static var tooltipIdle: String             { lookup("tooltip.idle") }
     public static var tooltipKeepAwake: String        { lookup("tooltip.keepAwake") }
     public static var tooltipClosedLid: String        { lookup("tooltip.closedLid") }
@@ -132,7 +137,6 @@ public enum L {
 public enum LanguagePreference: String, Codable, CaseIterable, Identifiable, Sendable {
     case auto
     case en
-    case ko
     public var id: String { rawValue }
 }
 
@@ -161,8 +165,6 @@ public final class LocaleService: ObservableObject {
             defaults.removeObject(forKey: Self.appleLanguagesKey)
         case .en:
             defaults.set(["en"], forKey: Self.appleLanguagesKey)
-        case .ko:
-            defaults.set(["ko"], forKey: Self.appleLanguagesKey)
         }
     }
 

@@ -98,7 +98,6 @@ cat > "$APP_PATH/Contents/Info.plist" <<EOF
     <key>CFBundleLocalizations</key>
     <array>
         <string>en</string>
-        <string>ko</string>
     </array>
 </dict>
 </plist>
@@ -112,7 +111,7 @@ elif security find-identity -v -p codesigning | grep -qF "\"$SIGN_IDENTITY\""; t
     codesign --force --options runtime --timestamp \
         --entitlements "$ENTITLEMENTS" --sign "$SIGN_IDENTITY" "$APP_PATH"
 else
-    echo "  ✗ 서명 인증서 없음: $SIGN_IDENTITY (ad-hoc 으로 빌드하려면 SIGN_IDENTITY=-)" && exit 1
+    echo "  ✗ Signing identity not in keychain: $SIGN_IDENTITY (SIGN_IDENTITY=- builds ad-hoc)" && exit 1
 fi
 codesign --verify --deep --strict "$APP_PATH" 2>&1 && echo "  ✓ 서명 검증 통과"
 

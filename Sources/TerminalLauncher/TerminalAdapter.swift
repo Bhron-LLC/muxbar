@@ -68,7 +68,7 @@ public struct TerminalAdapter: Sendable {
             throw TerminalLaunchError.scriptFailed(error.localizedDescription)
         }
         if result.timedOut {
-            throw TerminalLaunchError.scriptFailed("\(label) 시간 초과")
+            throw TerminalLaunchError.scriptFailed("\(label) timed out")
         }
         if result.status != 0 {
             throw TerminalLaunchError.scriptFailed("\(label) exit=\(result.status): \(result.stderrText)")

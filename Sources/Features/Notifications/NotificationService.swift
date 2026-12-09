@@ -54,8 +54,8 @@ public final class NotificationService {
         if notifyOnCrash && !priorSessions.isEmpty && !disappeared.isEmpty {
             for sessionId in disappeared {
                 postNotification(
-                    title: "세션 종료됨",
-                    body: "tmux 세션 '\(sessionId)' 이 종료되었습니다"
+                    title: L.notificationSessionEndedTitle,
+                    body: L.notificationSessionEndedBody(sessionId)
                 )
             }
         }
@@ -70,8 +70,8 @@ public final class NotificationService {
     /// NOPASSWD 룰 미설정 사용자에게 stale pmset 상태를 알리는 용도.
     public func postPmsetRestoreNeeded() {
         postNotification(
-            title: "Closed lid mode 종료됨",
-            body: "pmset 복원에 비밀번호가 필요합니다. 메뉴에서 OFF 토글로 다시 시도하세요."
+            title: L.notificationPmsetRestoreTitle,
+            body: L.notificationPmsetRestoreBody
         )
     }
 

@@ -49,7 +49,6 @@
 "settings.language"                = "Language";
 "settings.language.auto"           = "Auto";
 "settings.language.en"             = "English";
-"settings.language.ko"             = "한국어";
 "settings.relaunch.title"          = "Restart muxbar?";
 "settings.relaunch.body"           = "Language changes apply after restart.";
 "settings.relaunch.confirm"        = "Restart";
@@ -94,3 +93,9 @@
 "usage.more"             = "%d more";
 "usage.sectionHeader"    = "%@ · %@ · %d sessions";
 "usage.sectionHeaderWithLimit" = "%@ · %@ of weekly limit · %@ · %d sessions";
+
+/* notifications */
+"notification.sessionEnded.title" = "Session ended";
+"notification.sessionEnded.body"  = "The tmux session '%@' has ended.";
+"notification.pmsetRestore.title" = "Closed-lid mode ended";
+"notification.pmsetRestore.body"  = "Restoring sleep settings needs your password. Turn Closed-lid mode off in the menu to try again.";

@@ -2,18 +2,17 @@ import XCTest
 @testable import Core
 
 final class I18nTests: XCTestCase {
-    /// 양쪽 .lproj/Localizable.strings 의 키 set 이 정확히 일치해야 함.
-    func test_allKeys_existInBothLprojs() throws {
-        let bundle = Bundle.module
+    /// The app is English-only: every key resolves from en.lproj, and no other language ships.
+    func test_englishOnly_noOtherLocalizations() throws {
+        let bundle = Bundle.muxbarCore
+        XCTAssertFalse(try keysFromLproj(in: bundle, lang: "en").isEmpty)
+        XCTAssertEqual(bundle.localizations.filter { $0 != "Base" }, ["en"])
+    }
 
-        let enKeys = try keysFromLproj(in: bundle, lang: "en")
-        let koKeys = try keysFromLproj(in: bundle, lang: "ko")
-
-        let onlyInEn = enKeys.subtracting(koKeys)
-        let onlyInKo = koKeys.subtracting(enKeys)
-
-        XCTAssertTrue(onlyInEn.isEmpty, "ko.lproj 누락 키: \(onlyInEn.sorted())")
-        XCTAssertTrue(onlyInKo.isEmpty, "en.lproj 누락 키: \(onlyInKo.sorted())")
+    func test_notificationStrings_areEnglish() {
+        XCTAssertEqual(L.notificationSessionEndedTitle, "Session ended")
+        XCTAssertEqual(L.notificationSessionEndedBody("claude"), "The tmux session 'claude' has ended.")
+        XCTAssertEqual(L.notificationPmsetRestoreTitle, "Closed-lid mode ended")
     }
 
     func test_lookup_returnsNonEmptyForKnownKey() {
@@ -44,10 +43,10 @@ final class I18nTests: XCTestCase {
     func test_languagePreference_persists() {
         let defaults = makeIsolatedDefaults()
         let svc1 = LocaleService(defaults: defaults)
-        svc1.preference = .ko
+        svc1.preference = .en
 
         let svc2 = LocaleService(defaults: defaults)
-        XCTAssertEqual(svc2.preference, .ko)
+        XCTAssertEqual(svc2.preference, .en)
     }
 
     @MainActor
@@ -69,14 +68,6 @@ final class I18nTests: XCTestCase {
         XCTAssertEqual(defaults.array(forKey: "AppleLanguages") as? [String], ["en"])
     }
 
-    @MainActor
-    func test_applyAtLaunch_ko_setsKoreanOverride() {
-        let defaults = makeIsolatedDefaults()
-        let svc = LocaleService(defaults: defaults)
-        svc.preference = .ko
-        svc.applyAtLaunch()
-        XCTAssertEqual(defaults.array(forKey: "AppleLanguages") as? [String], ["ko"])
-    }
 
     // MARK: helpers
 

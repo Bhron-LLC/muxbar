@@ -65,7 +65,7 @@ cat > "$OUT_DIR/$APP_NAME/Contents/Info.plist" <<EOF
 <key>NSSupportsSuddenTermination</key><false/>
 <key>NSAppleEventsUsageDescription</key><string>muxbar uses AppleScript to open your terminal and to change sleep settings for closed-lid mode.</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
-<key>CFBundleLocalizations</key><array><string>en</string><string>ko</string></array>
+<key>CFBundleLocalizations</key><array><string>en</string></array>
 </dict></plist>
 EOF
 

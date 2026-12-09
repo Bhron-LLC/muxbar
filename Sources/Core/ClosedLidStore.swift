@@ -194,7 +194,7 @@ public final class ClosedLidStore: ObservableObject {
             try await power.enableSystemSleep(allowPrompt: allowPrompt)
             preferences.sleepDisabledByUs = false  // 복원 성공 → 마커 해제
         } catch PowerControl.Error.userCancelled {
-            logger.warning("enableSystemSleep cancelled by user — aborting forceOff, monitors 재무장")
+            logger.warning("enableSystemSleep cancelled by user — aborting forceOff, monitors re-armed")
             // manual cancel 만 도달 (auto 는 prompt 없어 .userCancelled 안 남). "OFF 안 함" 의도 →
             // state .on 유지 + AC/lid monitor 재구독. timer 는 expiresAt 잔여 계산 복잡 + 사용 빈도 낮아
             // 후속 enhancement 로 미루고 여기선 미재무장.
@@ -204,7 +204,7 @@ public final class ClosedLidStore: ObservableObject {
         } catch PowerControl.Error.passwordRequired {
             // auto trigger + NOPASSWD 미설정. pmset 은 stale 인 채로 두고 caffeinate 만 kill,
             // state .off 로 정리. UI 가 사용자에게 알림 발송.
-            logger.warning("auto trigger: pmset 복원 비밀번호 필요 — caffeinate kill 후 state .off")
+            logger.warning("auto trigger: restoring pmset needs a password — killed caffeinate, state .off")
             onPmsetRestoreNeeded?()
         } catch {
             logger.warning("enableSystemSleep failed: \(error.localizedDescription)")
