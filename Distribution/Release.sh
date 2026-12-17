@@ -114,6 +114,23 @@ fi
     -u "$OUT_DIR/$APP_NAME" >/dev/null 2>&1 || true
 rm -rf "$OUT_DIR/$APP_NAME"
 
+# Notarize when a notarytool keychain profile is saved (Bhron fork). Save it once with:
+#   xcrun notarytool store-credentials bhron-notary --team-id 9Y9WU7573A
+# NOTARY_PROFILE="" skips it.
+NOTARY_PROFILE="${NOTARY_PROFILE-bhron-notary}"
+if [ -n "$NOTARY_PROFILE" ] && [ "$SIGN_IDENTITY" != "-" ]; then
+    echo "[notarize] $NOTARY_PROFILE"
+    LOG="$(mktemp)"
+    xcrun notarytool submit "$OUT_DIR/muxbar-$VERSION.dmg" --keychain-profile "$NOTARY_PROFILE" \
+        --wait --timeout 2h 2>&1 | tee "$LOG" || true
+    if ! grep -q "status: Accepted" "$LOG"; then
+        ID="$(awk '/^ *id:/ {print $2; exit}' "$LOG")"
+        [ -n "$ID" ] && xcrun notarytool log "$ID" --keychain-profile "$NOTARY_PROFILE"
+        echo "  ✗ notarization failed (NOTARY_PROFILE= skips it)" && exit 1
+    fi
+    xcrun stapler staple "$OUT_DIR/muxbar-$VERSION.dmg"
+fi
+
 echo "[5/5] SHA256"
 shasum -a 256 "$OUT_DIR/muxbar-$VERSION.dmg"
 
