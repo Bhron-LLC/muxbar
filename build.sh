@@ -76,6 +76,7 @@ fi
 
 # App icon (Distribution/icon/make-icon.swift draws it).
 cp "$REPO_ROOT/Distribution/icon/AppIcon.icns" "$APP_PATH/Contents/Resources/AppIcon.icns"
+"$REPO_ROOT/Distribution/icon/compile-assets.sh" "$APP_PATH/Contents/Resources" >/dev/null
 
 cat > "$APP_PATH/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -89,6 +90,7 @@ cat > "$APP_PATH/Contents/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleExecutable</key><string>muxbar</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleIconName</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleSignature</key><string>????</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
