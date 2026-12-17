@@ -115,7 +115,8 @@ fi
 rm -rf "$OUT_DIR/$APP_NAME"
 
 # Notarize when a notarytool keychain profile is saved (Bhron fork). Save it once with:
-#   xcrun notarytool store-credentials bhron-notary --team-id 9Y9WU7573A
+#   xcrun notarytool store-credentials bhron-notary --key AuthKey_XXXX.p8 --key-id XXXX --issuer <issuer-id>
+# (an App Store Connect API key; an Apple ID + app-specific password also works)
 # NOTARY_PROFILE="" skips it.
 NOTARY_PROFILE="${NOTARY_PROFILE-bhron-notary}"
 if [ -n "$NOTARY_PROFILE" ] && [ "$SIGN_IDENTITY" != "-" ]; then
