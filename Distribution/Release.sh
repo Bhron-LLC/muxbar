@@ -57,7 +57,7 @@ cat > "$OUT_DIR/$APP_NAME/Contents/Info.plist" <<EOF
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>muxbar</string>
 <key>CFBundleDisplayName</key><string>muxbar</string>
-<key>CFBundleIdentifier</key><string>com.1989v.muxbar</string>
+<key>CFBundleIdentifier</key><string>org.bhron.muxbar</string>
 <key>CFBundleVersion</key><string>$VERSION</string>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>CFBundleExecutable</key><string>muxbar</string>

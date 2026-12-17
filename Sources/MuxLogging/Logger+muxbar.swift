@@ -71,7 +71,7 @@ public struct OSLogHandler: LogHandler {
     public var logLevel: Logging.Logger.Level = .info
     private let osLog: os.Logger
 
-    public init(label: String, subsystem: String = "com.1989v.muxbar") {
+    public init(label: String, subsystem: String = "org.bhron.muxbar") {
         self.osLog = os.Logger(subsystem: subsystem, category: label)
     }
 

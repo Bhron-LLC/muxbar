@@ -17,7 +17,11 @@ REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
 VERSION="${VERSION:-$(git -C "$REPO_ROOT" describe --tags --always --dirty 2>/dev/null | sed 's/^v//')}"
 VERSION="${VERSION:-0.0.0-dev}"
 BUILD_NUMBER="$(git -C "$REPO_ROOT" rev-list --count HEAD 2>/dev/null || echo 1)"
-BUNDLE_ID="com.1989v.muxbar"
+# Bhron fork: its own bundle ID, so it never shares caches, permissions or a Homebrew
+# cask record with the original app (the original's cached blank icon made notifications
+# show a blank square).
+BUNDLE_ID="org.bhron.muxbar"
+OLD_BUNDLE_ID="com.1989v.muxbar"
 APP_NAME="muxbar.app"
 APP_PATH="$REPO_ROOT/.build/$APP_NAME"
 INSTALL_PATH="/Applications/$APP_NAME"
@@ -140,7 +144,9 @@ APP_BIN="$INSTALL_PATH/Contents/MacOS/muxbar"
 WAS_RUNNING=0
 if pgrep -f "^$APP_BIN" >/dev/null; then
     WAS_RUNNING=1
-    osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
+    for id in "$BUNDLE_ID" "$OLD_BUNDLE_ID"; do
+        osascript -e "if application id \"$id\" is running then tell application id \"$id\" to quit" >/dev/null 2>&1 || true
+    done
     for _ in $(seq 1 20); do
         pgrep -f "^$APP_BIN" >/dev/null || break
         sleep 0.5
