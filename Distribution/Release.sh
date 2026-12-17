@@ -16,8 +16,10 @@ echo "[1/5] swift build -c release"
 # 기본은 현재 머신 native arch — Command Line Tools 만 있으면 됨.
 if [ "${UNIVERSAL:-}" = "1" ]; then
     swift build -c release --arch arm64 --arch x86_64
-    SRC_BIN=".build/apple/Products/Release/muxbar"
-    SRC_DIR=".build/apple/Products/Release"
+    # Older SwiftPM writes universal builds to .build/apple, newer to .build/out.
+    SRC_DIR=".build/out/Products/Release"
+    [ -f "$SRC_DIR/muxbar" ] || SRC_DIR=".build/apple/Products/Release"
+    SRC_BIN="$SRC_DIR/muxbar"
 else
     swift build -c release
     SRC_BIN=".build/release/muxbar"
@@ -87,15 +89,25 @@ fi
 echo "[4/5] create-dmg"
 # 이전 버전 dmg 는 GitHub Release 에 있으니 로컬에는 이번 것 하나만 둔다.
 find "$OUT_DIR" -maxdepth 1 -name 'muxbar-*.dmg' ! -name "muxbar-$VERSION.dmg" -print -delete
-if ! command -v create-dmg >/dev/null 2>&1; then
-    echo "create-dmg 없음. brew install create-dmg"
-    exit 1
+if command -v create-dmg >/dev/null 2>&1; then
+    create-dmg \
+        --volname "muxbar $VERSION" \
+        --app-drop-link 450 120 \
+        "$OUT_DIR/muxbar-$VERSION.dmg" \
+        "$OUT_DIR/$APP_NAME"
+else
+    # Without create-dmg: a plain DMG holding the app and an Applications link.
+    STAGE="$(mktemp -d)"
+    cp -R "$OUT_DIR/$APP_NAME" "$STAGE/"
+    ln -s /Applications "$STAGE/Applications"
+    rm -f "$OUT_DIR/muxbar-$VERSION.dmg"
+    hdiutil create -quiet -volname "muxbar $VERSION" -srcfolder "$STAGE" \
+        -fs HFS+ -format UDZO "$OUT_DIR/muxbar-$VERSION.dmg"
+    rm -rf "$STAGE"
 fi
-create-dmg \
-    --volname "muxbar $VERSION" \
-    --app-drop-link 450 120 \
-    "$OUT_DIR/muxbar-$VERSION.dmg" \
-    "$OUT_DIR/$APP_NAME"
+if [ "$SIGN_IDENTITY" != "-" ]; then
+    codesign --force --timestamp --sign "$SIGN_IDENTITY" "$OUT_DIR/muxbar-$VERSION.dmg"
+fi
 
 # .dmg 안에 들어갔으니 중간 .app 은 지운다 — 남겨 두면 Spotlight·Launchpad 에 앱이 하나 더 보인다
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
